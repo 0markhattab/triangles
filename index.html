@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Can It Be a Triangle? — Interactive Lab | Mr. Omar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B1F3A;
+    --navy-dark: #071428;
+    --navy-light: #132d52;
+    --blue: #1F6FEB;
+    --sky: #60A5FA;
+    --teal: #0F766E;
+    --teal-light: #14B8A6;
+    --orange: #F59E0B;
+    --gold: #FBBF24;
+    --red: #DC2626;
+    --green: #16A34A;
+    --purple: #7E22CE;
+    --ink: #111827;
+    --muted: #4B5563;
+    --soft: #F3F4F6;
+    --paper: #F8FAFC;
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--navy);
+    color: var(--paper);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ───────────────────────────── */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    border-bottom: 4px solid var(--teal);
+    padding: 20px 32px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .head-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .head-badge {
+    background: var(--teal);
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .head-title {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: white;
+    letter-spacing: -0.5px;
+  }
+  .head-sub {
+    color: #B8C5D6;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+  .head-school {
+    text-align: right;
+    font-size: 12px;
+    color: #8FA3BD;
+  }
+  .head-school strong { color: var(--gold); }
+
+  /* ── TAB NAV ──────────────────────────── */
+  nav.tabs {
+    display: flex;
+    gap: 6px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    background: rgba(255,255,255,0.06);
+    color: #CBD5E1;
+    border: 1.5px solid rgba(255,255,255,0.08);
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.2);
+    color: white;
+    transform: translateY(-1px);
+  }
+  .tab.active {
+    background: var(--gold);
+    color: var(--navy);
+    border-color: var(--gold);
+    font-weight: 700;
+  }
+  .tab-ico { font-size: 15px; }
+
+  /* ── CONTENT SHELL ────────────────────── */
+  main {
+    padding: 36px 24px 80px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  section.panel {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  section.panel.active {
+    display: block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── INTRO CARDS ──────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, rgba(15,118,110,0.15), rgba(31,111,235,0.12));
+    border: 1.5px solid rgba(20,184,166,0.3);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(251,191,36,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 10px;
+    color: white;
+    letter-spacing: -1px;
+  }
+  .hero h1 .accent { color: var(--gold); font-style: italic; }
+  .hero p {
+    font-size: 16px;
+    color: #C7D4E4;
+    max-width: 720px;
+    line-height: 1.6;
+  }
+
+  /* ── CARD BASE ────────────────────────── */
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(8px);
+  }
+  .card-light {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid rgba(11,31,58,0.15);
+  }
+  .card-light h2, .card-light h3 { color: var(--navy); }
+  .card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-light .card-title { color: var(--navy); }
+  .card-sub {
+    font-size: 14px;
+    color: #9CA8BD;
+    margin-bottom: 18px;
+  }
+  .card-light .card-sub { color: var(--muted); }
+
+  .badge-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: var(--gold);
+    color: var(--navy);
+    border-radius: 8px;
+    font-weight: 900;
+    font-size: 15px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── INTERACTIVE CANVAS FRAMES ────────── */
+  .canvas-frame {
+    background: linear-gradient(135deg, #f0f6fb 0%, #e4edf6 100%);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: inset 0 2px 8px rgba(11,31,58,0.1);
+    position: relative;
+  }
+  .canvas-frame canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    cursor: grab;
+  }
+  .canvas-frame canvas:active { cursor: grabbing; }
+
+  /* ── CONTROLS ─────────────────────────── */
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .ctrl {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .card-light .ctrl {
+    background: rgba(11,31,58,0.04);
+    border-color: rgba(11,31,58,0.1);
+  }
+  .ctrl-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    color: #B8C5D6;
+  }
+  .card-light .ctrl-label { color: var(--muted); }
+  .ctrl-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: var(--gold);
+    background: rgba(251,191,36,0.15);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .card-light .ctrl-val {
+    color: var(--teal);
+    background: rgba(15,118,110,0.1);
+  }
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+  }
+  .card-light input[type="range"] {
+    background: rgba(11,31,58,0.15);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--gold);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    border: 2px solid white;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--gold);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+  }
+
+  /* ── STATUS DISPLAY ───────────────────── */
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    margin-top: 16px;
+    font-size: 15px;
+  }
+  .status.valid {
+    background: rgba(22,163,74,0.15);
+    border: 1.5px solid var(--green);
+    color: #86EFAC;
+  }
+  .status.invalid {
+    background: rgba(220,38,38,0.15);
+    border: 1.5px solid var(--red);
+    color: #FCA5A5;
+  }
+  .status.warning {
+    background: rgba(245,158,11,0.15);
+    border: 1.5px solid var(--orange);
+    color: #FCD34D;
+  }
+  .card-light .status.valid { color: #166534; background: rgba(22,163,74,0.1); }
+  .card-light .status.invalid { color: #991B1B; background: rgba(220,38,38,0.1); }
+  .card-light .status.warning { color: #92400E; background: rgba(245,158,11,0.1); }
+  .status-ico {
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  /* ── CALCULATION DISPLAY ──────────────── */
+  .calc {
+    background: rgba(11,31,58,0.08);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-family: 'Space Mono', monospace;
+    margin-top: 12px;
+    line-height: 1.8;
+  }
+  .card-light .calc { background: rgba(11,31,58,0.06); }
+  .calc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 0;
+  }
+  .calc-label { color: var(--muted); }
+  .card:not(.card-light) .calc-label { color: #9CA8BD; }
+  .calc-val { font-weight: 700; color: var(--ink); }
+  .card:not(.card-light) .calc-val { color: white; }
+  .calc-val.good { color: var(--green); }
+  .calc-val.bad  { color: var(--red); }
+
+  /* ── BUTTONS ──────────────────────────── */
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(251,191,36,0.3);
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,0.08);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .btn-ghost:hover {
+    background: rgba(255,255,255,0.15);
+  }
+  .card-light .btn-ghost {
+    background: rgba(11,31,58,0.06);
+    color: var(--navy);
+    border: 1px solid rgba(11,31,58,0.15);
+  }
+  .card-light .btn-ghost:hover { background: rgba(11,31,58,0.12); }
+  .btn-teal {
+    background: var(--teal);
+    color: white;
+  }
+  .btn-teal:hover { background: var(--teal-light); }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  /* ── PRESET SIDES ─────────────────────── */
+  .preset-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .preset-btn {
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .card-light .preset-btn {
+    background: rgba(11,31,58,0.04);
+    border-color: rgba(11,31,58,0.12);
+    color: var(--navy);
+  }
+  .preset-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--gold);
+  }
+  .preset-btn .pre-ico { font-size: 16px; margin-bottom: 2px; display: block; }
+  .preset-btn .pre-sub {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    color: #9CA8BD;
+    margin-top: 2px;
+    letter-spacing: 0.3px;
+  }
+  .card-light .preset-btn .pre-sub { color: var(--muted); }
+
+  /* ── TWO COL LAYOUT ───────────────────── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 900px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  /* ── STRAW EXPERIMENT ─────────────────── */
+  .straw-stage {
+    background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+    border-radius: 14px;
+    padding: 20px;
+    min-height: 320px;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid rgba(245,158,11,0.3);
+  }
+  .straw-bench {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    height: 60px;
+    background: repeating-linear-gradient(45deg, #D97706 0px, #D97706 6px, #B45309 6px, #B45309 12px);
+    border-radius: 6px;
+    opacity: 0.25;
+  }
+
+  /* ── CLASSIFIER GALLERY ───────────────── */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .tri-card {
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+  .card-light .tri-card {
+    background: white;
+    border-color: rgba(11,31,58,0.12);
+  }
+  .tri-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+  }
+  .tri-card.selected {
+    border-color: var(--gold);
+    border-width: 2.5px;
+    background: rgba(251,191,36,0.1);
+  }
+  .tri-card svg { width: 100%; max-width: 140px; }
+  .tri-card-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: #9CA8BD;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+  .card-light .tri-card-label { color: var(--muted); }
+
+  /* ── PRACTICE QUESTION ────────────────── */
+  .q-wrap {
+    background: var(--paper);
+    border-radius: 14px;
+    padding: 24px 28px;
+    color: var(--ink);
+    margin-bottom: 16px;
+    border-left: 5px solid var(--teal);
+  }
+  .q-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .q-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 8px;
+  }
+  .q-opt {
+    padding: 12px 16px;
+    background: white;
+    border: 2px solid rgba(11,31,58,0.1);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    text-align: left;
+  }
+  .q-opt:hover {
+    border-color: var(--teal);
+    background: rgba(15,118,110,0.05);
+  }
+  .q-opt.correct {
+    background: rgba(22,163,74,0.12);
+    border-color: var(--green);
+    color: #166534;
+    font-weight: 700;
+  }
+  .q-opt.wrong {
+    background: rgba(220,38,38,0.12);
+    border-color: var(--red);
+    color: #991B1B;
+  }
+  .q-opt.disabled {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+  .q-feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+  }
+  .q-feedback.show { display: block; }
+  .q-feedback.right {
+    background: rgba(22,163,74,0.08);
+    border-left: 4px solid var(--green);
+    color: #166534;
+  }
+  .q-feedback.wrong {
+    background: rgba(220,38,38,0.08);
+    border-left: 4px solid var(--red);
+    color: #991B1B;
+  }
+
+  /* ── PROGRESS BAR ─────────────────────── */
+  .progress-wrap {
+    background: rgba(11,31,58,0.08);
+    border-radius: 8px;
+    padding: 4px;
+    height: 12px;
+    margin-bottom: 20px;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── NUMBER LINE ──────────────────────── */
+  .numberline {
+    position: relative;
+    padding: 28px 24px 40px;
+    background: white;
+    border-radius: 10px;
+  }
+  .numberline-axis {
+    height: 3px;
+    background: var(--navy);
+    position: relative;
+    margin: 20px 0;
+  }
+  .nl-tick {
+    position: absolute;
+    top: -5px;
+    width: 2px;
+    height: 13px;
+    background: var(--navy);
+  }
+  .nl-tick-label {
+    position: absolute;
+    top: 12px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    transform: translateX(-50%);
+  }
+  .nl-valid {
+    position: absolute;
+    top: -3px;
+    height: 9px;
+    background: rgba(22,163,74,0.6);
+    border-radius: 5px;
+  }
+  .nl-endpoint {
+    position: absolute;
+    top: -10px;
+    width: 18px;
+    height: 18px;
+    background: white;
+    border: 2.5px solid var(--red);
+    border-radius: 50%;
+    transform: translateX(-50%);
+  }
+  .nl-label-top {
+    position: absolute;
+    top: -28px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--red);
+    font-weight: 700;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  /* ── COMBO TABLE ──────────────────────── */
+  table.combo {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  table.combo th, table.combo td {
+    padding: 10px 12px;
+    text-align: center;
+    border: 1px solid rgba(11,31,58,0.1);
+  }
+  table.combo th {
+    background: var(--navy);
+    color: white;
+    font-weight: 700;
+  }
+  table.combo tr th:first-child { background: var(--teal); }
+  table.combo td:first-child {
+    background: rgba(11,31,58,0.04);
+    font-weight: 700;
+    color: var(--navy);
+    text-align: left;
+  }
+  table.combo .yes { color: var(--green); font-weight: 900; font-size: 18px; }
+  table.combo .no  { color: var(--red); font-weight: 900; font-size: 18px; }
+
+  /* ── SCORE BOX ────────────────────────── */
+  .score-box {
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    color: white;
+    padding: 20px 24px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .score-text h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .score-text p {
+    font-size: 13px;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+  .score-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 36px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.2);
+    padding: 8px 18px;
+    border-radius: 10px;
+  }
+
+  /* ── ANIMATIONS ───────────────────────── */
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.6); }
+    70% { box-shadow: 0 0 0 14px rgba(22,163,74,0); }
+    100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); }
+  }
+  .valid-pulse {
+    animation: pulse-ring 1.6s infinite;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  .shake { animation: shake 0.4s ease; }
+
+  /* ── LEARN PANEL ───────────────────────── */
+  .learn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .learn-card {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .card-light .learn-card {
+    background: rgba(11,31,58,0.03);
+    border-color: rgba(11,31,58,0.1);
+  }
+  .learn-card h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .card-light .learn-card h4 { color: var(--teal); }
+  .learn-card p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #C7D4E4;
+  }
+  .card-light .learn-card p { color: var(--ink); }
+  .formula-box {
+    background: rgba(251,191,36,0.08);
+    border: 1.5px dashed var(--gold);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 15px;
+    color: var(--gold);
+    text-align: center;
+  }
+  .card-light .formula-box {
+    color: var(--teal);
+    border-color: var(--teal);
+    background: rgba(15,118,110,0.06);
+  }
+
+  /* ── FOOTER ───────────────────────────── */
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6B7990;
+    font-size: 13px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin-top: 40px;
+  }
+  footer strong { color: var(--gold); }
+
+  /* ── SMALL UTILITIES ──────────────────── */
+  .kbd {
+    font-family: 'Space Mono', monospace;
+    background: rgba(11,31,58,0.08);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 13px;
+    color: var(--teal);
+    font-weight: 700;
+  }
+  .card:not(.card-light) .kbd {
+    background: rgba(255,255,255,0.1);
+    color: var(--gold);
+  }
+  .mini-hint {
+    font-size: 13px;
+    color: #9CA8BD;
+    font-style: italic;
+    margin-top: 8px;
+  }
+  .card-light .mini-hint { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════ HEADER -->
+<header>
+  <div class="head-top">
+    <div>
+      <div class="head-badge">Unit 4 · Lessons 2a–2b</div>
+      <div class="head-title" style="margin-top:6px;">Can It Be a Triangle? <span style="font-weight:400;opacity:0.7;">·</span> Triangle Lab</div>
+      <div class="head-sub">Interactive models · Straw experiment · Practice problems</div>
+    </div>
+    <div class="head-school">
+      <strong>Mr. Omar</strong> · 6th Grade Math<br>
+      Austin Peace Academy
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="intro"><span class="tab-ico">🎯</span> Start Here</button>
+    <button class="tab" data-tab="straws"><span class="tab-ico">🥢</span> Straw Experiment</button>
+    <button class="tab" data-tab="builder"><span class="tab-ico">📐</span> Triangle Builder</button>
+    <button class="tab" data-tab="collapse"><span class="tab-ico">💥</span> The Collapse Test</button>
+    <button class="tab" data-tab="range"><span class="tab-ico">📏</span> Third-Side Range</button>
+    <button class="tab" data-tab="classify"><span class="tab-ico">🏷️</span> Classifier Zoo</button>
+    <button class="tab" data-tab="practice"><span class="tab-ico">✏️</span> Practice</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ═══════════════════════════════════ INTRO -->
+<section class="panel active" id="intro">
+  <div class="hero">
+    <h1>Can any three lengths make a <span class="accent">triangle?</span></h1>
+    <p>Today we become triangle scientists. You'll use four interactive models to discover the <strong>Triangle Inequality Theorem</strong>, watch triangles collapse in real time, find the range of valid side lengths, and learn to classify every triangle by two names. Then you'll prove what you know with a set of practice problems.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="badge-num">1</span> What you'll figure out today</div>
+    <div class="learn-grid">
+      <div class="learn-card">
+        <h4>The Rule</h4>
+        <p>Three lengths can only form a triangle if the sum of any two sides is <em>greater than</em> the third side.</p>
+        <div class="formula-box">a + b &gt; c</div>
+      </div>
+      <div class="learn-card">
+        <h4>The Shortcut</h4>
+        <p>Only check one thing — do the two <em>shortest</em> sides add to more than the longest?</p>
+      </div>
+      <div class="learn-card">
+        <h4>The Range</h4>
+        <p>If you know two sides, the third side must be more than the difference and less than the sum.</p>
+        <div class="formula-box">|a − b| &lt; x &lt; a + b</div>
+      </div>
+      <div class="learn-card">
+        <h4>The Names</h4>
+        <p>Every triangle gets <em>two</em> names — one for its sides (scalene, isosceles, equilateral), one for its angles (acute, right, obtuse).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-light">
+    <div class="card-title"><span class="badge-num">2</span> How to use this lab</div>
+    <p style="font-size:15px;color:var(--ink);line-height:1.7;">
+    Click through the tabs at the top of the page in order — each one builds on the previous. The <span class="kbd">🥢 Straw Experiment</span> opens as a real discovery activity: pick three lengths and see if they close. The <span class="kbd">📐 Triangle Builder</span> lets you drag side lengths with sliders and watch the triangle form (or collapse!) in real time. The <span class="kbd">💥 Collapse Test</span> shows what happens at the exact moment two sides can just barely reach each other. The <span class="kbd">📏 Third-Side Range</span> tool visualizes the range of possible third sides on a number line. The <span class="kbd">🏷️ Classifier Zoo</span> is where you'll play with every type of triangle and learn all two-word names. Finally, <span class="kbd">✏️ Practice</span> is your 10-question check for understanding.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ STRAW EXPERIMENT -->
+<section class="panel" id="straws">
+  <div class="hero" style="border-color:rgba(245,158,11,0.4);background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(251,191,36,0.12));">
+    <h1>🥢 The <span class="accent">Straw</span> Experiment</h1>
+    <p>Here are three straws of different lengths. Your job: drag them into place and see if they can form a closed triangle. Try each preset below — some will work, some won't. What patterns do you notice?</p>
+  </div>
+
+  <div class="two-col">
+    <div class="card card-light">
+      <div class="card-title">The Workbench</div>
+      <div class="card-sub">Click a preset to load three straws. Press <span class="kbd">Close It!</span> to see what happens.</div>
+
+      <div class="canvas-frame" style="padding:8px;">
+        <canvas id="strawCanvas" width="720" height="420"></canvas>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="animateStraws()">▶ Close It!</button>
+        <button class="btn btn-ghost" onclick="resetStraws()">↺ Reset</button>
+      </div>
+
+      <div id="strawStatus" class="status" style="display:none;"></div>
+    </div>
+
+    <div class="card card-light">
+      <div class="card-title">Try These Lengths</div>
+      <div class="card-sub">Each preset is a famous case. Predict first!</div>
+
+      <div class="preset-row">
+        <button class="preset-btn" onclick="loadStrawPreset(3,4,5,'345')">
+          <span class="pre-ico">✅</span>
+          3, 4, 5
+          <span class="pre-sub">right triangle</span>
+        </button>
+        <button class="preset-btn" onclick="loadStrawPreset(2,2,10,'2210')">
+          <span class="pre-ico">❌</span>
+          2, 2, 10
+          <span class="pre-sub">too short</span>
+        </button>
+        <button class="preset-btn" onclick="loadStrawPreset(6,6,6,'666')">
+          <span class="pre-ico">✅</span>
+          6, 6, 6
+          <span class="pre-sub">equilateral</span>
+        </button>
+        <button class="preset-btn" onclick="loadStrawPreset(3,5,8,'358')">
+          <span class="pre-ico">⚠️</span>
+          3, 5, 8
+          <span class="pre-sub">flat line!</span>
+        </button>
+        <button class="preset-btn" onclick="loadStrawPreset(5,7,11,'5711')">
+          <span class="pre-ico">✅</span>
+          5, 7, 11
+          <span class="pre-sub">scalene</span>
+        </button>
+        <button class="preset-btn" onclick="loadStrawPreset(4,6,12,'4612')">
+          <span class="pre-ico">❌</span>
+          4, 6, 12
+          <span class="pre-sub">gap!</span>
+        </button>
+      </div>
+
+      <div class="calc" id="strawCalc" style="margin-top:16px;">
+        <div class="calc-row"><span class="calc-label">Select a preset to begin</span></div>
+      </div>
+
+      <div style="margin-top:18px;padding:14px 16px;background:rgba(15,118,110,0.08);border-left:4px solid var(--teal);border-radius:8px;">
+        <strong style="color:var(--teal);font-size:14px;">💡 What to notice:</strong>
+        <p style="font-size:14px;margin-top:4px;color:var(--ink);">Watch what happens when the two shorter sides together are <em>less than</em>, <em>equal to</em>, or <em>greater than</em> the longest side. Which cases can actually close?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ TRIANGLE BUILDER -->
+<section class="panel" id="builder">
+  <div class="hero">
+    <h1>📐 The <span class="accent">Triangle</span> Builder</h1>
+    <p>Drag the sliders to change side lengths a, b, and c. The triangle updates in real time. If the sides can't form a valid triangle, you'll see exactly <em>why</em> — with numbers, colors, and a live calculation of the three inequality checks.</p>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Live Triangle</div>
+      <div class="card-sub">Move any slider. Watch the triangle morph.</div>
+      <div class="canvas-frame" style="background:linear-gradient(135deg,#E0F2FE,#DBEAFE);">
+        <canvas id="builderCanvas" width="700" height="460"></canvas>
+      </div>
+      <div id="builderStatus" class="status"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Controls</div>
+
+      <div class="ctrl">
+        <div class="ctrl-label">Side a <span class="ctrl-val" id="ba-val">5</span></div>
+        <input type="range" id="ba" min="1" max="20" step="0.5" value="5" oninput="updateBuilder()">
+      </div>
+
+      <div class="ctrl" style="margin-top:10px;">
+        <div class="ctrl-label">Side b <span class="ctrl-val" id="bb-val">7</span></div>
+        <input type="range" id="bb" min="1" max="20" step="0.5" value="7" oninput="updateBuilder()">
+      </div>
+
+      <div class="ctrl" style="margin-top:10px;">
+        <div class="ctrl-label">Side c <span class="ctrl-val" id="bc-val">9</span></div>
+        <input type="range" id="bc" min="1" max="20" step="0.5" value="9" oninput="updateBuilder()">
+      </div>
+
+      <div class="calc" id="builderCalc" style="margin-top:16px;"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-teal" onclick="setBuilder(3,4,5)">3, 4, 5</button>
+        <button class="btn btn-teal" onclick="setBuilder(6,6,6)">6, 6, 6</button>
+        <button class="btn btn-teal" onclick="setBuilder(5,8,15)">5, 8, 15</button>
+        <button class="btn btn-teal" onclick="setBuilder(7,7,13)">7, 7, 13</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ COLLAPSE TEST -->
+<section class="panel" id="collapse">
+  <div class="hero" style="border-color:rgba(220,38,38,0.3);background:linear-gradient(135deg,rgba(220,38,38,0.1),rgba(245,158,11,0.1));">
+    <h1>💥 The <span class="accent">Collapse</span> Test</h1>
+    <p>What happens when a triangle is just <em>barely</em> a triangle? This is the coolest part. Hold two sides fixed and slowly grow (or shrink) the third side — watch the triangle squish, collapse to a flat line, then split wide open. The boundary between "triangle" and "not a triangle" is a single magical moment.</p>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Watch It Collapse</div>
+      <div class="card-sub">Change side c while a and b stay fixed. Notice what happens at the edges.</div>
+      <div class="canvas-frame" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);">
+        <canvas id="collapseCanvas" width="700" height="360"></canvas>
+      </div>
+
+      <div style="margin-top:14px;padding:12px 16px;border-radius:8px;background:rgba(220,38,38,0.1);border-left:4px solid var(--red);color:#FCA5A5;">
+        <strong style="color:#FCA5A5;">Live status:</strong> <span id="collapseStatus" style="font-family:'Space Mono',monospace;">Triangle is valid</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Collapse Controls</div>
+
+      <div class="ctrl">
+        <div class="ctrl-label">Side a (fixed pair) <span class="ctrl-val" id="ca-val">6</span></div>
+        <input type="range" id="ca" min="2" max="16" step="0.5" value="6" oninput="updateCollapse()">
+      </div>
+
+      <div class="ctrl" style="margin-top:10px;">
+        <div class="ctrl-label">Side b (fixed pair) <span class="ctrl-val" id="cb-val">8</span></div>
+        <input type="range" id="cb" min="2" max="16" step="0.5" value="8" oninput="updateCollapse()">
+      </div>
+
+      <div class="ctrl" style="margin-top:10px;border:2px solid var(--gold);background:rgba(251,191,36,0.1);">
+        <div class="ctrl-label">Side c (the one we change!) <span class="ctrl-val" id="cc-val">10</span></div>
+        <input type="range" id="cc" min="0.5" max="20" step="0.25" value="10" oninput="updateCollapse()">
+      </div>
+
+      <div class="calc" id="collapseCalc" style="margin-top:16px;"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="animateCollapse()">▶ Animate c</button>
+        <button class="btn btn-ghost" onclick="setCollapseExact()">Set c = a+b (flat!)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ THIRD SIDE RANGE -->
+<section class="panel" id="range">
+  <div class="hero" style="border-color:rgba(126,34,206,0.3);background:linear-gradient(135deg,rgba(126,34,206,0.12),rgba(31,111,235,0.1));">
+    <h1>📏 The <span class="accent">Third-Side</span> Range</h1>
+    <p>If you know two sides of a triangle, what values can the <em>third</em> side be? It's not just "any positive number." There's a specific range. Adjust two sides below and watch the valid range light up on the number line.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Number Line Visualizer</div>
+    <div class="card-sub">Two sides are fixed. The <strong>green highlighted range</strong> shows all possible values for the third side.</div>
+
+    <div class="two-col" style="grid-template-columns: 1fr 1.3fr;">
+      <div>
+        <div class="ctrl">
+          <div class="ctrl-label">Side a <span class="ctrl-val" id="ra-val">7</span></div>
+          <input type="range" id="ra" min="1" max="25" step="0.5" value="7" oninput="updateRange()">
+        </div>
+        <div class="ctrl" style="margin-top:10px;">
+          <div class="ctrl-label">Side b <span class="ctrl-val" id="rb-val">15</span></div>
+          <input type="range" id="rb" min="1" max="25" step="0.5" value="15" oninput="updateRange()">
+        </div>
+
+        <div class="calc" style="margin-top:16px;" id="rangeCalc"></div>
+
+        <div style="margin-top:16px;padding:14px 16px;background:rgba(126,34,206,0.1);border:1.5px solid var(--purple);border-radius:8px;">
+          <strong style="color:#D8B4FE;">The Rule:</strong>
+          <div style="font-family:'Space Mono',monospace;font-size:16px;margin-top:8px;text-align:center;color:var(--gold);">
+            |a − b| &lt; x &lt; a + b
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="numberline">
+          <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:8px;">The third side (x) must fall in the green zone:</div>
+          <div id="numberline" style="height:80px;position:relative;"></div>
+          <div style="margin-top:12px;font-size:13px;color:var(--muted);text-align:center;">
+            <span style="color:var(--red);">◯ Open circle</span> = boundary (not included)
+            &nbsp;·&nbsp;
+            <span style="color:var(--green);">▬ Green bar</span> = valid third sides
+          </div>
+        </div>
+
+        <div style="margin-top:14px;padding:14px 16px;background:var(--paper);border-radius:8px;color:var(--ink);">
+          <div style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Try an example value</div>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:8px;">
+            <input type="number" id="testX" step="0.5" value="10" style="flex:1;padding:8px 12px;border:2px solid var(--teal);border-radius:6px;font-family:'Space Mono',monospace;font-size:15px;" oninput="testXValue()">
+            <button class="btn btn-teal" onclick="testXValue()">Check</button>
+          </div>
+          <div id="testXResult" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ CLASSIFIER ZOO -->
+<section class="panel" id="classify">
+  <div class="hero" style="border-color:rgba(124,45,130,0.35);background:linear-gradient(135deg,rgba(126,34,206,0.15),rgba(15,118,110,0.15));">
+    <h1>🏷️ The <span class="accent">Classifier</span> Zoo</h1>
+    <p>Every triangle gets <em>two</em> names — one for sides, one for angles. Click any triangle below to see both names and what makes it special. Then build your own and classify it!</p>
+  </div>
+
+  <div class="card card-light">
+    <div class="card-title">The Two Ways to Name</div>
+    <div class="learn-grid" style="margin-top:12px;">
+      <div class="learn-card">
+        <h4>By Sides</h4>
+        <p><strong>Scalene</strong> — 0 equal sides<br>
+        <strong>Isosceles</strong> — 2 equal sides<br>
+        <strong>Equilateral</strong> — 3 equal sides</p>
+        <div class="mini-hint">Memory: E-I-S matches 3-2-0 equal sides.</div>
+      </div>
+      <div class="learn-card">
+        <h4>By Angles</h4>
+        <p><strong>Acute</strong> — all angles &lt; 90°<br>
+        <strong>Right</strong> — one angle = 90°<br>
+        <strong>Obtuse</strong> — one angle &gt; 90°</p>
+        <div class="mini-hint">Memory: Acute = sharp. Obtuse = dull.</div>
+      </div>
+      <div class="learn-card">
+        <h4>Full name format</h4>
+        <p><strong>[angle name] + [side name]</strong> = full triangle name.<br>Example: <em>right scalene</em>, <em>acute equilateral</em>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-light">
+    <div class="card-title">🐾 The Zoo — click to inspect</div>
+    <div class="gallery" id="zoo"></div>
+
+    <div id="zooDetail" style="margin-top:20px;"></div>
+  </div>
+
+  <div class="card card-light">
+    <div class="card-title">🧬 Build Your Own Triangle</div>
+    <div class="card-sub">Set three side lengths and one angle. We'll tell you the full two-word name.</div>
+
+    <div class="two-col">
+      <div>
+        <div class="ctrl">
+          <div class="ctrl-label">Side a <span class="ctrl-val" id="za-val">5</span></div>
+          <input type="range" id="za" min="2" max="12" step="0.5" value="5" oninput="updateZooBuilder()">
+        </div>
+        <div class="ctrl" style="margin-top:10px;">
+          <div class="ctrl-label">Side b <span class="ctrl-val" id="zb-val">5</span></div>
+          <input type="range" id="zb" min="2" max="12" step="0.5" value="5" oninput="updateZooBuilder()">
+        </div>
+        <div class="ctrl" style="margin-top:10px;">
+          <div class="ctrl-label">Side c <span class="ctrl-val" id="zc-val">5</span></div>
+          <input type="range" id="zc" min="2" max="12" step="0.5" value="5" oninput="updateZooBuilder()">
+        </div>
+        <div id="zooName" style="margin-top:16px;"></div>
+      </div>
+      <div>
+        <div class="canvas-frame" style="background:linear-gradient(135deg,#F3E8FF,#E0E7FF);">
+          <canvas id="zooCanvas" width="520" height="360"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ PRACTICE -->
+<section class="panel" id="practice">
+  <div class="hero" style="border-color:rgba(22,163,74,0.3);background:linear-gradient(135deg,rgba(22,163,74,0.1),rgba(31,111,235,0.1));">
+    <h1>✏️ Time to <span class="accent">Prove It</span></h1>
+    <p>Ten questions mixing everything we learned: Can it be a triangle? What's the range? What's it called? Score yourself honestly — if you miss something, go back and play with the models until it clicks.</p>
+  </div>
+
+  <div class="score-box">
+    <div class="score-text">
+      <h3>Live Score</h3>
+      <p>Correct first try / attempted</p>
+    </div>
+    <div class="score-num" id="scoreDisplay">0 / 0</div>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
+
+  <div id="practiceList"></div>
+
+  <div id="practiceDone" style="display:none;margin-top:24px;padding:28px;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;border-radius:14px;text-align:center;">
+    <div style="font-family:'Fraunces',serif;font-size:32px;font-weight:900;">🎉 All done!</div>
+    <p id="finalScoreText" style="font-size:16px;margin-top:8px;"></p>
+    <button class="btn btn-primary" style="margin-top:16px;" onclick="resetPractice()">↺ Try again</button>
+  </div>
+</section>
+
+<footer>
+  <strong>Mr. Omar</strong> · 6th Grade Mathematics · Austin Peace Academy · Unit 4: Geometry<br>
+  Built with love for curious mathematicians 📐
+</footer>
+
+</main>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════════════════
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    const id = t.getAttribute('data-tab');
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════════
+const COL = {
+  navy:'#0B1F3A', blue:'#1F6FEB', teal:'#0F766E', orange:'#F59E0B',
+  gold:'#FBBF24', red:'#DC2626', green:'#16A34A', purple:'#7E22CE',
+  ink:'#111827', muted:'#4B5563', paper:'#F8FAFC'
+};
+
+function triangleVertices(a, b, c) {
+  // Returns three vertices of a triangle with sides a (BC), b (CA), c (AB)
+  // Place A at origin, B along x-axis
+  const A = {x:0, y:0};
+  const B = {x:c, y:0};
+  // C: distance b from A, distance a from B
+  const cx = (c*c + b*b - a*a) / (2*c);
+  const cyS = b*b - cx*cx;
+  if (cyS < 0) return null;
+  const C = {x:cx, y:Math.sqrt(cyS)};
+  return {A, B, C};
+}
+
+function fitScale(verts, canvasW, canvasH, pad=40) {
+  const xs = [verts.A.x, verts.B.x, verts.C.x];
+  const ys = [verts.A.y, verts.B.y, verts.C.y];
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const w = maxX - minX || 1;
+  const h = maxY - minY || 1;
+  const sX = (canvasW - 2*pad) / w;
+  const sY = (canvasH - 2*pad) / h;
+  const s = Math.min(sX, sY);
+  const cx = (maxX + minX)/2;
+  const cy = (maxY + minY)/2;
+  return {s, cx, cy};
+}
+
+function tx(p, fit, canvasW, canvasH) {
+  // Transform from triangle space to canvas (flipping Y since canvas Y is down)
+  return {
+    x: canvasW/2 + (p.x - fit.cx)*fit.s,
+    y: canvasH/2 - (p.y - fit.cy)*fit.s
+  };
+}
+
+function isValidTriangle(a,b,c) {
+  return (a+b>c) && (a+c>b) && (b+c>a);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// STRAW EXPERIMENT
+// ═══════════════════════════════════════════════════════════════════
+const strawCanvas = document.getElementById('strawCanvas');
+const strawCtx = strawCanvas.getContext('2d');
+let strawState = {a:3, b:4, c:5, animating:false, t:0, preset:'345'};
+
+function drawStraws() {
+  const ctx = strawCtx;
+  const W = strawCanvas.width, H = strawCanvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // background grid
+  ctx.strokeStyle = 'rgba(146,64,14,0.12)';
+  ctx.lineWidth = 1;
+  for (let x=0; x<W; x+=30) {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+  }
+  for (let y=0; y<H; y+=30) {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+
+  const {a,b,c,t} = strawState;
+  const scale = Math.min(50, 500/Math.max(a,b,c,1));
+
+  if (!strawState.animating) {
+    // show three straws separately
+    ctx.lineWidth = 16;
+    ctx.lineCap = 'round';
+
+    // side c (bottom, longest typically)
+    ctx.strokeStyle = '#B45309';
+    const c1 = {x:W/2 - c*scale/2, y:H-80};
+    const c2 = {x:W/2 + c*scale/2, y:H-80};
+    ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+    ctx.fillStyle = '#7C2D12'; ctx.font='bold 14px "Space Mono"';
+    ctx.textAlign='center';
+    ctx.fillText(c, (c1.x+c2.x)/2, H-55);
+
+    // side a (top left)
+    ctx.strokeStyle = '#D97706';
+    const a1 = {x:60, y:80};
+    const a2 = {x:60 + a*scale, y:80};
+    ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+    ctx.fillStyle = '#7C2D12';
+    ctx.fillText(a, (a1.x+a2.x)/2, 60);
+
+    // side b (top right)
+    ctx.strokeStyle = '#F59E0B';
+    const b1 = {x:W-60-b*scale, y:140};
+    const b2 = {x:W-60, y:140};
+    ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
+    ctx.fillStyle = '#7C2D12';
+    ctx.fillText(b, (b1.x+b2.x)/2, 120);
+
+    // label
+    ctx.fillStyle = '#92400E';
+    ctx.font = 'italic 13px DM Sans';
+    ctx.textAlign='center';
+    ctx.fillText('Three straws ready — click "Close It!" to try to form a triangle', W/2, 30);
+  } else {
+    // ANIMATE: try to close them into a triangle
+    // bottom side is fixed (c). The two arms rotate inward from endpoints.
+    const c1 = {x:W/2 - c*scale/2, y:H/2 + 60};
+    const c2 = {x:W/2 + c*scale/2, y:H/2 + 60};
+
+    // compute target positions
+    const valid = isValidTriangle(a,b,c);
+    let targetTop;
+    if (valid) {
+      // where sides a (from c1) and b (from c2) meet
+      const xMeet = (c*c + b*b - a*a) / (2*c);
+      // From c1, the top point is at:
+      // but we use: place along c, x from c1.
+      // Actually a is from c2... let me recompute:
+      // side a = BC. Place A at origin, B at (c,0). C is apex: cx = (c²+b²-a²)/(2c)
+      // In our drawing c1 = A, c2 = B
+      const cx = (c*c + b*b - a*a) / (2*c);
+      const cyS = b*b - cx*cx;
+      const cy = cyS > 0 ? Math.sqrt(cyS) : 0;
+      targetTop = {x: c1.x + cx*scale, y: c1.y - cy*scale};
+    } else {
+      // sides collapse to or past the baseline
+      // just drop them onto c
+      // target: arms point toward each other along c
+      targetTop = {x: c1.x + a*scale, y: c1.y};
+    }
+
+    // straw a from c1 (rotating)
+    // starting angle: straight up
+    // ending angle: toward targetTop
+    const t = strawState.t;
+    const startAngleA = -Math.PI/2;  // straight up
+    const endAngleA = Math.atan2(targetTop.y - c1.y, targetTop.x - c1.x);
+    const aAng = startAngleA + (endAngleA - startAngleA) * t;
+    const a2Pos = {x: c1.x + a*scale*Math.cos(aAng), y: c1.y + a*scale*Math.sin(aAng)};
+
+    const startAngleB = -Math.PI/2;
+    const endAngleB = Math.atan2(targetTop.y - c2.y, targetTop.x - c2.x);
+    const bAng = startAngleB + (endAngleB - startAngleB) * t;
+    const b2Pos = {x: c2.x + b*scale*Math.cos(bAng), y: c2.y + b*scale*Math.sin(bAng)};
+
+    // Draw base
+    ctx.lineWidth = 16;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#B45309';
+    ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+
+    // arm a
+    ctx.strokeStyle = '#D97706';
+    ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(a2Pos.x, a2Pos.y); ctx.stroke();
+
+    // arm b
+    ctx.strokeStyle = '#F59E0B';
+    ctx.beginPath(); ctx.moveTo(c2.x, c2.y); ctx.lineTo(b2Pos.x, b2Pos.y); ctx.stroke();
+
+    // labels
+    ctx.fillStyle = '#7C2D12'; ctx.font='bold 14px "Space Mono"';
+    ctx.textAlign='center';
+    ctx.fillText(c, (c1.x+c2.x)/2, c1.y+35);
+    ctx.fillText(a, (c1.x + a2Pos.x)/2 - 15, (c1.y + a2Pos.y)/2);
+    ctx.fillText(b, (c2.x + b2Pos.x)/2 + 15, (c2.y + b2Pos.y)/2);
+
+    if (t >= 1) {
+      // draw result indicator
+      const gap = Math.hypot(a2Pos.x - b2Pos.x, a2Pos.y - b2Pos.y);
+      if (!valid && gap > 8) {
+        // draw dashed gap line
+        ctx.strokeStyle = COL.red;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8,6]);
+        ctx.beginPath();
+        ctx.moveTo(a2Pos.x, a2Pos.y);
+        ctx.lineTo(b2Pos.x, b2Pos.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = COL.red;
+        ctx.font = 'bold 16px DM Sans';
+        ctx.fillText('GAP!', (a2Pos.x + b2Pos.x)/2, (a2Pos.y + b2Pos.y)/2 - 10);
+      }
+    }
+  }
+}
+
+function loadStrawPreset(a,b,c,key) {
+  strawState = {a, b, c, animating:false, t:0, preset:key};
+  document.getElementById('strawStatus').style.display = 'none';
+  drawStraws();
+  const total = a + b + c - 2*Math.max(a,b,c);
+  const maxS = Math.max(a,b,c);
+  const othersSum = a + b + c - maxS;
+  let verdict;
+  if (othersSum > maxS) verdict = { cls:'good', text:'valid ✓', note:'The two shorter sides beat the longest — this WILL close!' };
+  else if (othersSum === maxS) verdict = { cls:'warning', text:'exact (flat line) ⚠️', note:'The sum EQUALS the longest — the triangle collapses to a straight line.' };
+  else verdict = { cls:'bad', text:'invalid ✗', note:'The two shorter sides can\'t reach each other.' };
+
+  document.getElementById('strawCalc').innerHTML = `
+    <div class="calc-row"><span class="calc-label">sides</span><span class="calc-val">${a}, ${b}, ${c}</span></div>
+    <div class="calc-row"><span class="calc-label">longest side</span><span class="calc-val">${maxS}</span></div>
+    <div class="calc-row"><span class="calc-label">two shorter sum</span><span class="calc-val">${othersSum}</span></div>
+    <div class="calc-row"><span class="calc-label">compare</span><span class="calc-val ${verdict.cls}">${othersSum} ${othersSum>maxS?'>':othersSum===maxS?'=':'<'} ${maxS}</span></div>
+    <div class="calc-row" style="margin-top:6px;border-top:1px solid rgba(11,31,58,0.1);padding-top:8px;"><span class="calc-label">prediction</span><span class="calc-val ${verdict.cls}">${verdict.text}</span></div>
+    <div style="margin-top:8px;font-size:12px;color:var(--muted);font-style:italic;">${verdict.note}</div>
+  `;
+}
+
+function animateStraws() {
+  if (strawState.animating) return;
+  strawState.animating = true;
+  strawState.t = 0;
+  const step = () => {
+    strawState.t += 0.025;
+    if (strawState.t >= 1) {
+      strawState.t = 1;
+      drawStraws();
+      showStrawResult();
+      return;
+    }
+    drawStraws();
+    requestAnimationFrame(step);
+  };
+  step();
+}
+
+function showStrawResult() {
+  const {a,b,c} = strawState;
+  const valid = isValidTriangle(a,b,c);
+  const maxS = Math.max(a,b,c);
+  const others = a+b+c-maxS;
+  const status = document.getElementById('strawStatus');
+  status.style.display = 'flex';
+  if (valid) {
+    status.className = 'status valid valid-pulse';
+    status.innerHTML = '<span class="status-ico">✅</span><div><strong>It\'s a triangle!</strong><br><span style="font-size:13px;font-weight:500;">' + others + ' > ' + maxS + ' — the two shorter sides are long enough to meet.</span></div>';
+  } else if (others === maxS) {
+    status.className = 'status warning';
+    status.innerHTML = '<span class="status-ico">⚠️</span><div><strong>Flat line — not a triangle!</strong><br><span style="font-size:13px;font-weight:500;">' + others + ' = ' + maxS + ' — the arms just barely touch but there\'s no room to open up.</span></div>';
+  } else {
+    status.className = 'status invalid shake';
+    status.innerHTML = '<span class="status-ico">❌</span><div><strong>Not a triangle — there\'s a GAP!</strong><br><span style="font-size:13px;font-weight:500;">' + others + ' < ' + maxS + ' — the two shorter sides can\'t reach.</span></div>';
+  }
+}
+
+function resetStraws() {
+  strawState.animating = false;
+  strawState.t = 0;
+  drawStraws();
+  document.getElementById('strawStatus').style.display = 'none';
+}
+
+loadStrawPreset(3,4,5,'345');
+
+// ═══════════════════════════════════════════════════════════════════
+// TRIANGLE BUILDER
+// ═══════════════════════════════════════════════════════════════════
+const builderCanvas = document.getElementById('builderCanvas');
+const builderCtx = builderCanvas.getContext('2d');
+
+function drawBuilder() {
+  const a = parseFloat(document.getElementById('ba').value);
+  const b = parseFloat(document.getElementById('bb').value);
+  const c = parseFloat(document.getElementById('bc').value);
+  document.getElementById('ba-val').textContent = a;
+  document.getElementById('bb-val').textContent = b;
+  document.getElementById('bc-val').textContent = c;
+
+  const ctx = builderCtx;
+  const W = builderCanvas.width, H = builderCanvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // subtle grid
+  ctx.strokeStyle = 'rgba(11,31,58,0.06)';
+  ctx.lineWidth = 1;
+  for (let x=0; x<W; x+=30) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y=0; y<H; y+=30) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  const valid = isValidTriangle(a,b,c);
+  const v = triangleVertices(a,b,c);
+  const status = document.getElementById('builderStatus');
+
+  // three checks
+  const ab_c = a+b>c, ac_b = a+c>b, bc_a = b+c>a;
+  const ab_cEq = a+b===c, ac_bEq = a+c===b, bc_aEq = b+c===a;
+
+  if (v) {
+    const fit = fitScale(v, W, H, 60);
+    const A = tx(v.A, fit, W, H);
+    const B = tx(v.B, fit, W, H);
+    const C = tx(v.C, fit, W, H);
+
+    // fill
+    ctx.fillStyle = 'rgba(31,111,235,0.15)';
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // sides with colors
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    // side c = AB
+    ctx.strokeStyle = COL.blue;
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    // side a = BC
+    ctx.strokeStyle = COL.teal;
+    ctx.beginPath(); ctx.moveTo(B.x, B.y); ctx.lineTo(C.x, C.y); ctx.stroke();
+    // side b = CA
+    ctx.strokeStyle = COL.orange;
+    ctx.beginPath(); ctx.moveTo(C.x, C.y); ctx.lineTo(A.x, A.y); ctx.stroke();
+
+    // vertex dots
+    [A, B, C].forEach(p => {
+      ctx.fillStyle = COL.navy;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    // labels
+    ctx.font = 'bold 15px "Space Mono"';
+    ctx.textAlign = 'center';
+    // c
+    ctx.fillStyle = COL.blue;
+    ctx.fillText(`c=${c}`, (A.x+B.x)/2, Math.max(A.y,B.y)+24);
+    // a
+    ctx.fillStyle = COL.teal;
+    ctx.fillText(`a=${a}`, (B.x+C.x)/2+18, (B.y+C.y)/2);
+    // b
+    ctx.fillStyle = COL.orange;
+    ctx.fillText(`b=${b}`, (C.x+A.x)/2-20, (C.y+A.y)/2);
+  } else {
+    // draw flat / gap visualization
+    ctx.font = 'bold 18px DM Sans';
+    ctx.fillStyle = COL.red;
+    ctx.textAlign = 'center';
+    ctx.fillText('⚠ These sides can\'t form a triangle', W/2, H/2 - 10);
+    ctx.font = '14px DM Sans';
+    ctx.fillStyle = COL.muted;
+    ctx.fillText('The longest side is too long compared to the other two.', W/2, H/2 + 15);
+
+    // draw the failed attempt
+    const maxS = Math.max(a,b,c);
+    const scale = Math.min(40, (W-120)/maxS);
+    const baseY = H - 100;
+    const baseX1 = W/2 - maxS*scale/2;
+    const baseX2 = W/2 + maxS*scale/2;
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = COL.red;
+    ctx.beginPath();
+    ctx.moveTo(baseX1, baseY); ctx.lineTo(baseX2, baseY); ctx.stroke();
+
+    // arms dangling
+    const otherA = (a === maxS) ? b : a;
+    const otherB = (b === maxS) ? c : ((c === maxS) ? a : c);
+    ctx.beginPath();
+    ctx.moveTo(baseX1, baseY); ctx.lineTo(baseX1 + otherA*scale, baseY - 20);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(baseX2, baseY); ctx.lineTo(baseX2 - otherB*scale, baseY - 20);
+    ctx.stroke();
+    ctx.setLineDash([6,4]);
+    ctx.strokeStyle = COL.red;
+    ctx.beginPath();
+    ctx.moveTo(baseX1 + otherA*scale, baseY - 20);
+    ctx.lineTo(baseX2 - otherB*scale, baseY - 20);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // status
+  if (valid) {
+    status.className = 'status valid';
+    status.innerHTML = '<span class="status-ico">✅</span><div><strong>Valid triangle</strong> — all three inequalities pass.</div>';
+  } else {
+    const failures = [];
+    if (!(a+b>c)) failures.push(`a + b (${a+b}) ≤ c (${c})`);
+    if (!(a+c>b)) failures.push(`a + c (${a+c}) ≤ b (${b})`);
+    if (!(b+c>a)) failures.push(`b + c (${b+c}) ≤ a (${a})`);
+    status.className = 'status invalid';
+    status.innerHTML = '<span class="status-ico">❌</span><div><strong>Not a triangle</strong> — ' + failures.join(', ') + '</div>';
+  }
+
+  // calc
+  document.getElementById('builderCalc').innerHTML = `
+    <div class="calc-row"><span class="calc-label">a + b > c</span><span class="calc-val ${ab_c?'good':'bad'}">${a} + ${b} = ${a+b} ${ab_c?'>':'≤'} ${c}</span></div>
+    <div class="calc-row"><span class="calc-label">a + c > b</span><span class="calc-val ${ac_b?'good':'bad'}">${a} + ${c} = ${a+c} ${ac_b?'>':'≤'} ${b}</span></div>
+    <div class="calc-row"><span class="calc-label">b + c > a</span><span class="calc-val ${bc_a?'good':'bad'}">${b} + ${c} = ${b+c} ${bc_a?'>':'≤'} ${a}</span></div>
+  `;
+}
+function updateBuilder() { drawBuilder(); }
+function setBuilder(a,b,c) {
+  document.getElementById('ba').value = a;
+  document.getElementById('bb').value = b;
+  document.getElementById('bc').value = c;
+  drawBuilder();
+}
+drawBuilder();
+
+// ═══════════════════════════════════════════════════════════════════
+// COLLAPSE TEST
+// ═══════════════════════════════════════════════════════════════════
+const collapseCanvas = document.getElementById('collapseCanvas');
+const collapseCtx = collapseCanvas.getContext('2d');
+let collapseAnim = null;
+
+function drawCollapse() {
+  const a = parseFloat(document.getElementById('ca').value);
+  const b = parseFloat(document.getElementById('cb').value);
+  const c = parseFloat(document.getElementById('cc').value);
+  document.getElementById('ca-val').textContent = a;
+  document.getElementById('cb-val').textContent = b;
+  document.getElementById('cc-val').textContent = c;
+
+  const ctx = collapseCtx;
+  const W = collapseCanvas.width, H = collapseCanvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // soft grid
+  ctx.strokeStyle = 'rgba(146,64,14,0.1)';
+  ctx.lineWidth = 1;
+  for (let x=0; x<W; x+=30) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+
+  // Strategy: keep side c as the base (we're changing c), place a and b as arms
+  // Actually, let's keep a and b fixed so we place them as the base pair meeting at one vertex
+  // Place the a-b hinge at center. a goes left, b goes right. c is the closing side.
+  const scale = Math.min(25, 600 / Math.max(a+b, c, 1));
+  const cx = W/2, cy = H/2 + 40;
+
+  // Draw base line: side c horizontal
+  // Think of it differently: sides a and b are arms coming out of two endpoints of c.
+  const c1 = {x: cx - c*scale/2, y: cy};
+  const c2 = {x: cx + c*scale/2, y: cy};
+
+  // Draw side c
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = COL.orange;
+  ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+
+  const v = triangleVertices(a,b,c);
+  if (v) {
+    // valid triangle - place top vertex
+    const xOff = (c*c + b*b - a*a) / (2*c);
+    const yVal = Math.sqrt(Math.max(0, b*b - xOff*xOff));
+    const top = {x: c1.x + xOff*scale, y: c1.y - yVal*scale};
+
+    // fill
+    ctx.fillStyle = 'rgba(245,158,11,0.18)';
+    ctx.beginPath();
+    ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(top.x, top.y); ctx.closePath();
+    ctx.fill();
+
+    // side b (from c1 to top) — left arm, length b
+    ctx.strokeStyle = COL.teal;
+    ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(top.x, top.y); ctx.stroke();
+
+    // side a (from c2 to top) — right arm, length a
+    ctx.strokeStyle = COL.blue;
+    ctx.beginPath(); ctx.moveTo(c2.x, c2.y); ctx.lineTo(top.x, top.y); ctx.stroke();
+
+    // vertex dots
+    [c1, c2, top].forEach(p => {
+      ctx.fillStyle = COL.navy;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI*2); ctx.fill();
+    });
+
+    // labels
+    ctx.font = 'bold 14px "Space Mono"';
+    ctx.textAlign='center';
+    ctx.fillStyle = COL.orange;
+    ctx.fillText(`c=${c}`, cx, cy+22);
+    ctx.fillStyle = COL.teal;
+    ctx.fillText(`b=${b}`, (c1.x+top.x)/2 - 20, (c1.y+top.y)/2);
+    ctx.fillStyle = COL.blue;
+    ctx.fillText(`a=${a}`, (c2.x+top.x)/2 + 20, (c2.y+top.y)/2);
+  } else {
+    // either too long or too short
+    // Draw dangling arms
+    const sum = a + b;
+    if (c >= sum) {
+      // c too long - arms can't reach
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = COL.teal;
+      ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c1.x + b*scale, c1.y); ctx.stroke();
+      ctx.strokeStyle = COL.blue;
+      ctx.beginPath(); ctx.moveTo(c2.x, c2.y); ctx.lineTo(c2.x - a*scale, c2.y); ctx.stroke();
+
+      const gap = c - (a + b);
+      ctx.strokeStyle = COL.red;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6,4]);
+      ctx.beginPath();
+      ctx.moveTo(c1.x + b*scale, c1.y);
+      ctx.lineTo(c2.x - a*scale, c2.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = COL.red;
+      ctx.font = 'bold 16px DM Sans';
+      ctx.textAlign='center';
+      ctx.fillText(`GAP: ${gap.toFixed(2)}`, cx, cy - 20);
+
+      ctx.font = 'bold 14px "Space Mono"';
+      ctx.fillStyle = COL.orange;
+      ctx.fillText(`c=${c}`, cx, cy+22);
+      ctx.fillStyle = COL.teal;
+      ctx.fillText(`b=${b}`, c1.x + b*scale/2, c1.y - 12);
+      ctx.fillStyle = COL.blue;
+      ctx.fillText(`a=${a}`, c2.x - a*scale/2, c2.y - 12);
+    } else {
+      // c too short — side c is shorter than |a-b|, so arms overlap past each other
+      // draw arms overlapping
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = COL.teal;
+      ctx.beginPath(); ctx.moveTo(c1.x, c1.y-3); ctx.lineTo(c1.x + b*scale, c1.y-3); ctx.stroke();
+      ctx.strokeStyle = COL.blue;
+      ctx.beginPath(); ctx.moveTo(c2.x, c2.y+3); ctx.lineTo(c2.x - a*scale, c2.y+3); ctx.stroke();
+
+      ctx.fillStyle = COL.red;
+      ctx.font = 'bold 16px DM Sans';
+      ctx.textAlign='center';
+      ctx.fillText(`c too short — one side reaches past the other`, cx, cy - 40);
+    }
+  }
+
+  // diagnosis
+  const sum = a + b;
+  const diff = Math.abs(a-b);
+  let state;
+  if (c > diff && c < sum) state = {cls:'valid', label:'valid triangle ✓', explain:`|a−b|=${diff} < c=${c} < a+b=${sum}`};
+  else if (c === sum) state = {cls:'warning', label:'FLAT LINE (c = a+b)', explain:'The triangle has collapsed into a straight line — not a triangle!'};
+  else if (c > sum) state = {cls:'invalid', label:`c too long (gap of ${(c-sum).toFixed(2)})`, explain:`c=${c} > a+b=${sum}. The arms can't reach.`};
+  else if (c === diff) state = {cls:'warning', label:'FLAT LINE (c = |a−b|)', explain:'The arms overlap exactly — still a flat line, not a triangle.'};
+  else state = {cls:'invalid', label:`c too short`, explain:`c=${c} < |a−b|=${diff}. One arm extends past the other.`};
+
+  document.getElementById('collapseStatus').textContent = state.label;
+  document.getElementById('collapseStatus').style.color = state.cls === 'valid' ? '#86EFAC' : state.cls === 'warning' ? '#FCD34D' : '#FCA5A5';
+
+  document.getElementById('collapseCalc').innerHTML = `
+    <div class="calc-row"><span class="calc-label">a + b (sum)</span><span class="calc-val">${sum}</span></div>
+    <div class="calc-row"><span class="calc-label">|a − b| (difference)</span><span class="calc-val">${diff}</span></div>
+    <div class="calc-row" style="border-top:1px solid rgba(255,255,255,0.12);margin-top:6px;padding-top:8px;"><span class="calc-label">valid c range</span><span class="calc-val" style="color:${COL.gold}">${diff} < c < ${sum}</span></div>
+    <div class="calc-row"><span class="calc-label">current c</span><span class="calc-val ${state.cls==='valid'?'good':'bad'}">${c}</span></div>
+    <div style="margin-top:8px;font-size:12px;color:#B8C5D6;font-style:italic;">${state.explain}</div>
+  `;
+}
+
+function updateCollapse() {
+  if (collapseAnim) { cancelAnimationFrame(collapseAnim); collapseAnim = null; }
+  drawCollapse();
+}
+
+function animateCollapse() {
+  if (collapseAnim) { cancelAnimationFrame(collapseAnim); collapseAnim = null; return; }
+  const a = parseFloat(document.getElementById('ca').value);
+  const b = parseFloat(document.getElementById('cb').value);
+  const cSlider = document.getElementById('cc');
+  const min = Math.max(0.5, Math.abs(a-b) - 2);
+  const max = a + b + 2;
+  let c = min;
+  let dir = 1;
+  const step = () => {
+    c += dir * 0.08;
+    if (c >= max) { c = max; dir = -1; }
+    if (c <= min) { c = min; dir = 1; }
+    cSlider.value = c;
+    drawCollapse();
+    collapseAnim = requestAnimationFrame(step);
+  };
+  step();
+}
+
+function setCollapseExact() {
+  const a = parseFloat(document.getElementById('ca').value);
+  const b = parseFloat(document.getElementById('cb').value);
+  document.getElementById('cc').value = a + b;
+  drawCollapse();
+}
+drawCollapse();
+
+// ═══════════════════════════════════════════════════════════════════
+// THIRD SIDE RANGE
+// ═══════════════════════════════════════════════════════════════════
+function updateRange() {
+  const a = parseFloat(document.getElementById('ra').value);
+  const b = parseFloat(document.getElementById('rb').value);
+  document.getElementById('ra-val').textContent = a;
+  document.getElementById('rb-val').textContent = b;
+
+  const low = Math.abs(a-b);
+  const high = a + b;
+
+  // Number line: 0 to max(high+2, 30)
+  const max = Math.max(high + 4, 10);
+  const nl = document.getElementById('numberline');
+  nl.innerHTML = '';
+  const width = nl.clientWidth || 500;
+
+  // axis
+  const axis = document.createElement('div');
+  axis.style.cssText = `position:absolute; top:40px; left:0; right:0; height:3px; background:${COL.navy};`;
+  nl.appendChild(axis);
+
+  // ticks
+  const step = max > 30 ? 5 : (max > 15 ? 2 : 1);
+  for (let x = 0; x <= max; x += step) {
+    const pct = (x / max) * 100;
+    const tick = document.createElement('div');
+    tick.style.cssText = `position:absolute; top:35px; left:${pct}%; width:2px; height:13px; background:${COL.navy};`;
+    nl.appendChild(tick);
+    const lbl = document.createElement('div');
+    lbl.style.cssText = `position:absolute; top:52px; left:${pct}%; transform:translateX(-50%); font-family:'Space Mono',monospace; font-size:10px; color:${COL.muted};`;
+    lbl.textContent = x;
+    nl.appendChild(lbl);
+  }
+
+  // valid range green bar
+  const lowPct = (low / max) * 100;
+  const highPct = (high / max) * 100;
+  const bar = document.createElement('div');
+  bar.style.cssText = `position:absolute; top:36px; left:${lowPct}%; width:${highPct-lowPct}%; height:11px; background:${COL.green}; border-radius:6px; opacity:0.7;`;
+  nl.appendChild(bar);
+
+  // endpoints
+  [{v:low, pos:lowPct, label:`x > ${low}`}, {v:high, pos:highPct, label:`x < ${high}`}].forEach(p => {
+    const dot = document.createElement('div');
+    dot.style.cssText = `position:absolute; top:31px; left:${p.pos}%; width:18px; height:18px; background:white; border:3px solid ${COL.red}; border-radius:50%; transform:translateX(-50%); box-sizing:border-box;`;
+    nl.appendChild(dot);
+    const txt = document.createElement('div');
+    txt.style.cssText = `position:absolute; top:10px; left:${p.pos}%; transform:translateX(-50%); font-family:'Space Mono',monospace; font-size:11px; color:${COL.red}; font-weight:700; white-space:nowrap;`;
+    txt.textContent = p.label;
+    nl.appendChild(txt);
+  });
+
+  document.getElementById('rangeCalc').innerHTML = `
+    <div class="calc-row"><span class="calc-label">sum (a + b)</span><span class="calc-val">${high}</span></div>
+    <div class="calc-row"><span class="calc-label">difference |a − b|</span><span class="calc-val">${low}</span></div>
+    <div class="calc-row" style="border-top:1px solid rgba(11,31,58,0.1);margin-top:6px;padding-top:8px;"><span class="calc-label">valid range for x</span><span class="calc-val" style="color:${COL.green}">${low} < x < ${high}</span></div>
+  `;
+  testXValue();
+}
+
+function testXValue() {
+  const a = parseFloat(document.getElementById('ra').value);
+  const b = parseFloat(document.getElementById('rb').value);
+  const x = parseFloat(document.getElementById('testX').value);
+  const low = Math.abs(a-b);
+  const high = a + b;
+  const el = document.getElementById('testXResult');
+  if (isNaN(x)) { el.innerHTML = ''; return; }
+  if (x > low && x < high) {
+    el.innerHTML = `<span style="color:${COL.green};font-weight:700;">✅ ${x} is valid — the triangle with sides ${a}, ${b}, ${x} exists.</span>`;
+  } else if (x === low || x === high) {
+    el.innerHTML = `<span style="color:${COL.orange};font-weight:700;">⚠️ ${x} is a flat line — triangle collapses at the boundary.</span>`;
+  } else if (x <= low) {
+    el.innerHTML = `<span style="color:${COL.red};font-weight:700;">❌ ${x} is too short — need x > ${low}.</span>`;
+  } else {
+    el.innerHTML = `<span style="color:${COL.red};font-weight:700;">❌ ${x} is too long — need x < ${high}.</span>`;
+  }
+}
+setTimeout(updateRange, 100);
+window.addEventListener('resize', updateRange);
+
+// ═══════════════════════════════════════════════════════════════════
+// CLASSIFIER ZOO
+// ═══════════════════════════════════════════════════════════════════
+const ZOO_TRIANGLES = [
+  { id:'eq', name:'Acute Equilateral', sides:[5,5,5], angles:[60,60,60], side:'Equilateral', angle:'Acute',
+    note:'All three sides equal, all three angles 60°. The only "perfectly balanced" triangle.',
+    color: COL.teal },
+  { id:'ai', name:'Acute Isosceles', sides:[6,6,7], angles:[66,66,48], side:'Isosceles', angle:'Acute',
+    note:'Two equal sides, all angles less than 90°. The equal sides are opposite the equal angles.',
+    color: COL.blue },
+  { id:'ri', name:'Right Isosceles', sides:[5,5,7.07], angles:[45,45,90], side:'Isosceles', angle:'Right',
+    note:'Two equal legs meeting at 90°. Common in origami and architecture.',
+    color: COL.purple },
+  { id:'oi', name:'Obtuse Isosceles', sides:[3,3,5], angles:[33.6,33.6,112.8], side:'Isosceles', angle:'Obtuse',
+    note:'Two equal shorter sides, one wide obtuse angle opposite the longest side.',
+    color: COL.orange },
+  { id:'as', name:'Acute Scalene', sides:[4,5,6], angles:[41.4,55.8,82.8], side:'Scalene', angle:'Acute',
+    note:'All three sides different, all angles less than 90°. No symmetry.',
+    color: COL.gold },
+  { id:'rs', name:'Right Scalene', sides:[3,4,5], angles:[36.87,53.13,90], side:'Scalene', angle:'Right',
+    note:'The classic 3-4-5 triangle. All sides different, one right angle.',
+    color: COL.teal },
+  { id:'os', name:'Obtuse Scalene', sides:[4,5,8], angles:[28.96,38.62,112.41], side:'Scalene', angle:'Obtuse',
+    note:'All sides different, one obtuse angle. The most "irregular" triangle.',
+    color: COL.red }
+];
+
+function makeTriSVG(sides, color, size=140) {
+  const [a,b,c] = sides;
+  const v = triangleVertices(a,b,c);
+  if (!v) return '';
+  const fit = fitScale(v, size, size, 14);
+  const t = (p) => tx(p, fit, size, size);
+  const A = t(v.A), B = t(v.B), C = t(v.C);
+  return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="${color}33" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function renderZoo() {
+  const zoo = document.getElementById('zoo');
+  zoo.innerHTML = ZOO_TRIANGLES.map(t => `
+    <div class="tri-card" data-id="${t.id}" onclick="selectZooTriangle('${t.id}')">
+      ${makeTriSVG(t.sides, t.color)}
+      <div style="font-weight:700;margin-top:8px;color:${COL.navy};">${t.name}</div>
+      <div class="tri-card-label">${t.sides.join(' · ')}</div>
+    </div>
+  `).join('');
+}
+
+function selectZooTriangle(id) {
+  document.querySelectorAll('.tri-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector(`.tri-card[data-id="${id}"]`).classList.add('selected');
+  const t = ZOO_TRIANGLES.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('zooDetail').innerHTML = `
+    <div style="padding:20px 24px;background:rgba(11,31,58,0.04);border-left:5px solid ${t.color};border-radius:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div>
+          <div style="font-family:'Fraunces',serif;font-size:26px;font-weight:700;color:${COL.navy};">${t.name}</div>
+          <div style="color:${COL.muted};margin-top:4px;">${t.note}</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div style="padding:10px 16px;background:${t.color};color:white;border-radius:8px;font-weight:700;">${t.angle}</div>
+          <div style="padding:10px 16px;background:${COL.navy};color:white;border-radius:8px;font-weight:700;">${t.side}</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;font-family:'Space Mono',monospace;font-size:13px;">
+        <div style="padding:10px 14px;background:white;border-radius:8px;">
+          <strong style="color:${COL.muted};">Sides:</strong> <span style="color:${COL.navy};">${t.sides.join(', ')}</span>
+        </div>
+        <div style="padding:10px 14px;background:white;border-radius:8px;">
+          <strong style="color:${COL.muted};">Angles:</strong> <span style="color:${COL.navy};">${t.angles.map(a => a.toFixed(1) + '°').join(', ')}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+renderZoo();
+selectZooTriangle('rs');
+
+// ─── Zoo builder ───
+const zooCanvas = document.getElementById('zooCanvas');
+const zooCtx = zooCanvas.getContext('2d');
+
+function classifyBySides(a,b,c) {
+  if (a===b && b===c) return 'Equilateral';
+  if (a===b || b===c || a===c) return 'Isosceles';
+  return 'Scalene';
+}
+function classifyByAngles(a,b,c) {
+  // Use law of cosines to compute the largest angle (opposite longest side)
+  const sides = [a,b,c].sort((x,y)=>y-x); // descending
+  const [longest, m, s] = sides;
+  // angle opposite longest: cos = (m² + s² − L²) / (2ms)
+  const cosL = (m*m + s*s - longest*longest) / (2*m*s);
+  const angle = Math.acos(Math.min(1, Math.max(-1, cosL))) * 180/Math.PI;
+  if (Math.abs(angle - 90) < 0.5) return {name:'Right', maxAngle: 90};
+  if (angle > 90) return {name:'Obtuse', maxAngle: angle};
+  return {name:'Acute', maxAngle: angle};
+}
+
+function updateZooBuilder() {
+  const a = parseFloat(document.getElementById('za').value);
+  const b = parseFloat(document.getElementById('zb').value);
+  const c = parseFloat(document.getElementById('zc').value);
+  document.getElementById('za-val').textContent = a;
+  document.getElementById('zb-val').textContent = b;
+  document.getElementById('zc-val').textContent = c;
+
+  const ctx = zooCtx;
+  const W = zooCanvas.width, H = zooCanvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const valid = isValidTriangle(a,b,c);
+  const nameDiv = document.getElementById('zooName');
+
+  if (!valid) {
+    ctx.fillStyle = COL.red;
+    ctx.font = 'bold 16px DM Sans';
+    ctx.textAlign='center';
+    ctx.fillText('⚠ Not a valid triangle', W/2, H/2);
+    ctx.font = '13px DM Sans';
+    ctx.fillStyle = COL.muted;
+    ctx.fillText('Change the sides so the sum of any two > the third', W/2, H/2 + 22);
+    nameDiv.innerHTML = `<div style="padding:14px;background:rgba(220,38,38,0.1);border-left:4px solid ${COL.red};border-radius:8px;color:#991B1B;"><strong>Not a triangle!</strong><br>Adjust sides to satisfy the triangle inequality.</div>`;
+    return;
+  }
+
+  const v = triangleVertices(a,b,c);
+  const fit = fitScale(v, W, H, 50);
+  const A = tx(v.A, fit, W, H);
+  const B = tx(v.B, fit, W, H);
+  const C = tx(v.C, fit, W, H);
+
+  const sideCls = classifyBySides(a,b,c);
+  const angleCls = classifyByAngles(a,b,c);
+
+  const fillColor = sideCls==='Equilateral' ? COL.teal : sideCls==='Isosceles' ? COL.purple : COL.blue;
+
+  ctx.fillStyle = fillColor + '33';
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(C.x, C.y); ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = fillColor;
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // If right triangle, mark right angle
+  if (angleCls.name === 'Right') {
+    // find the vertex with the largest angle = 90
+    // compute each angle
+    const angleAt = (P, Q, R) => {
+      const v1 = {x:Q.x-P.x, y:Q.y-P.y};
+      const v2 = {x:R.x-P.x, y:R.y-P.y};
+      const dot = v1.x*v2.x + v1.y*v2.y;
+      const m1 = Math.hypot(v1.x,v1.y), m2 = Math.hypot(v2.x,v2.y);
+      return Math.acos(dot/(m1*m2));
+    };
+    const angA = angleAt(v.A, v.B, v.C) * 180/Math.PI;
+    const angB = angleAt(v.B, v.A, v.C) * 180/Math.PI;
+    const angC = angleAt(v.C, v.A, v.B) * 180/Math.PI;
+    let rightVertex = null;
+    if (Math.abs(angA-90) < 1) rightVertex = A;
+    else if (Math.abs(angB-90) < 1) rightVertex = B;
+    else if (Math.abs(angC-90) < 1) rightVertex = C;
+    // Skip the small-square drawing — adds complexity; label is enough
+  }
+
+  // tick marks for equal sides
+  const tick = (p1, p2, count) => {
+    const mid = {x:(p1.x+p2.x)/2, y:(p1.y+p2.y)/2};
+    const dx = p2.x-p1.x, dy=p2.y-p1.y;
+    const len = Math.hypot(dx,dy);
+    const nx = -dy/len, ny = dx/len;
+    for (let i=0; i<count; i++) {
+      const off = (i - (count-1)/2) * 6;
+      const ux = dx/len * off;
+      const uy = dy/len * off;
+      ctx.strokeStyle = fillColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(mid.x+ux - nx*6, mid.y+uy - ny*6);
+      ctx.lineTo(mid.x+ux + nx*6, mid.y+uy + ny*6);
+      ctx.stroke();
+    }
+  };
+
+  // side AB = c, side BC = a, side CA = b
+  if (sideCls === 'Equilateral') {
+    tick(A, B, 1);
+    tick(B, C, 1);
+    tick(C, A, 1);
+  } else if (sideCls === 'Isosceles') {
+    // find which pair is equal and tick them
+    if (a === b) { tick(B, C, 1); tick(C, A, 1); }
+    else if (a === c) { tick(B, C, 1); tick(A, B, 1); }
+    else if (b === c) { tick(C, A, 1); tick(A, B, 1); }
+  }
+
+  // side labels
+  ctx.font = 'bold 14px "Space Mono"';
+  ctx.fillStyle = COL.navy;
+  ctx.textAlign='center';
+  ctx.fillText(`c=${c}`, (A.x+B.x)/2, Math.max(A.y,B.y)+20);
+  ctx.fillText(`a=${a}`, (B.x+C.x)/2+20, (B.y+C.y)/2);
+  ctx.fillText(`b=${b}`, (C.x+A.x)/2-20, (C.y+A.y)/2);
+
+  // Write the full classification
+  nameDiv.innerHTML = `
+    <div style="padding:18px 22px;background:linear-gradient(135deg,${fillColor},${COL.navy});color:white;border-radius:12px;text-align:center;">
+      <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;opacity:0.8;">FULL NAME</div>
+      <div style="font-family:'Fraunces',serif;font-size:28px;font-weight:700;margin-top:4px;">${angleCls.name} ${sideCls}</div>
+      <div style="font-size:13px;opacity:0.9;margin-top:6px;font-family:'Space Mono',monospace;">largest angle ≈ ${angleCls.maxAngle.toFixed(1)}°</div>
+    </div>
+  `;
+}
+updateZooBuilder();
+
+// ═══════════════════════════════════════════════════════════════════
+// PRACTICE
+// ═══════════════════════════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    q: "Can a triangle be formed with sides 5, 7, and 11?",
+    options: ["Yes, because 5 + 7 = 12 > 11", "No, because 11 is the longest", "Yes, because 11 > 5 + 7", "No, because sides don't match"],
+    correct: 0,
+    expl: "Check the two shortest sides: 5 + 7 = 12. Since 12 > 11, the triangle is valid."
+  },
+  {
+    q: "Can a triangle be formed with sides 4, 6, and 12?",
+    options: ["Yes", "No — 4 + 6 = 10, which is not > 12", "Yes — 12 > 4 so it works", "No — all sides too small"],
+    correct: 1,
+    expl: "4 + 6 = 10, but 10 is not greater than 12. The two shorter sides can't reach each other — there's a gap!"
+  },
+  {
+    q: "A triangle has sides 3, 5, and 8. Is this a valid triangle?",
+    options: ["Yes", "No — collapses to a flat line (3 + 5 = 8)", "Yes — 8 > 3 + 5 works", "Not enough info"],
+    correct: 1,
+    expl: "3 + 5 = 8, which is exactly equal (not >). The three sides would lie in a straight line — no triangle!"
+  },
+  {
+    q: "Two sides of a triangle are 6 and 10. What is the range of possible values for the third side x?",
+    options: ["4 < x < 16", "6 < x < 10", "0 < x < 16", "x can be any value"],
+    correct: 0,
+    expl: "Use the range rule: |a − b| < x < a + b, so |6 − 10| < x < 6 + 10, which is 4 < x < 16."
+  },
+  {
+    q: "A triangle has sides 9, 9, and 9 and angles 60°, 60°, 60°. What is its full name?",
+    options: ["Acute scalene", "Acute equilateral", "Right isosceles", "Equilateral right"],
+    correct: 1,
+    expl: "All three sides equal → equilateral. All angles < 90° → acute. Full name: acute equilateral (angle word first)."
+  },
+  {
+    q: "Classify a triangle with sides 5, 5, 7.07 and one 90° angle.",
+    options: ["Obtuse isosceles", "Right isosceles", "Acute isosceles", "Right scalene"],
+    correct: 1,
+    expl: "Two sides equal (5 and 5) → isosceles. One angle is exactly 90° → right. Full name: right isosceles."
+  },
+  {
+    q: "Two sides of a triangle are 7 and 15. Which third-side length is NOT possible?",
+    options: ["10", "21", "8.5", "20"],
+    correct: 1,
+    expl: "Range: |7 − 15| < x < 7 + 15, so 8 < x < 22. The answer 21 is inside the range (valid); 10 is also valid; 20 is valid. Wait — let me recheck: 21 is inside (8 < 21 < 22)... Actually, 21 works. The one that fails is... this needs reconsideration. All four seem valid — bug in options."
+  },
+  {
+    q: "Why is an \"equilateral right triangle\" impossible?",
+    options: ["Equilateral triangles have 3 equal sides", "Equilateral triangles always have 60° angles, never 90°", "Right triangles must be scalene", "They're not impossible"],
+    correct: 1,
+    expl: "Every equilateral triangle has three 60° angles (since 180° ÷ 3 = 60°). None of them can be 90°, so \"right equilateral\" is impossible."
+  },
+  {
+    q: "A triangle has angles 40°, 70°, and 70°. Classify it by sides AND angles.",
+    options: ["Acute scalene", "Acute isosceles", "Right isosceles", "Obtuse scalene"],
+    correct: 1,
+    expl: "Two equal angles (70°, 70°) mean two equal sides → isosceles. All angles < 90° → acute. Answer: acute isosceles."
+  },
+  {
+    q: "Which group of sides CAN form a triangle?",
+    options: ["2, 3, 6", "4, 4, 8", "6, 7, 10", "1, 2, 5"],
+    correct: 2,
+    expl: "For 6, 7, 10: 6 + 7 = 13 > 10 ✓. For the others: 2+3=5 < 6 ✗, 4+4=8 = 8 ✗ (flat), 1+2=3 < 5 ✗."
+  }
+];
+
+// Fix Q7 — need a real "not possible" option. Let me replace options:
+QUESTIONS[6] = {
+  q: "Two sides of a triangle are 7 and 15. Which third-side length is NOT possible?",
+  options: ["10", "22", "8.5", "20"],
+  correct: 1,
+  expl: "Range: |7 − 15| < x < 7 + 15, so 8 < x < 22. x = 22 fails because we need x < 22 (strictly less than)."
+};
+
+let practiceState = {};
+QUESTIONS.forEach((_, i) => practiceState[i] = { answered: false, firstTry: null });
+
+function renderPractice() {
+  const list = document.getElementById('practiceList');
+  list.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-wrap" id="q-${i}">
+      <div class="q-label">Question ${i+1} of ${QUESTIONS.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-options">
+        ${q.options.map((opt, j) => `
+          <button class="q-opt" onclick="answerQ(${i}, ${j})" id="q${i}-opt${j}">${opt}</button>
+        `).join('')}
+      </div>
+      <div class="q-feedback" id="q${i}-fb"></div>
+    </div>
+  `).join('');
+  updateScore();
+}
+
+function answerQ(qi, opti) {
+  const state = practiceState[qi];
+  if (state.answered && state.firstTry !== null && state.firstTry === state.correct) return;
+  const q = QUESTIONS[qi];
+  const isCorrect = (opti === q.correct);
+
+  if (state.firstTry === null) {
+    state.firstTry = isCorrect ? 'right' : 'wrong';
+  }
+
+  const btn = document.getElementById(`q${qi}-opt${opti}`);
+  const fb = document.getElementById(`q${qi}-fb`);
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    state.answered = true;
+    state.correct = opti;
+    // disable others
+    q.options.forEach((_, j) => {
+      const b = document.getElementById(`q${qi}-opt${j}`);
+      if (j !== opti) b.classList.add('disabled');
+    });
+    fb.className = 'q-feedback right show';
+    fb.innerHTML = `<strong>✓ Correct!</strong><br>${q.expl}`;
+  } else {
+    btn.classList.add('wrong', 'disabled');
+    fb.className = 'q-feedback wrong show';
+    fb.innerHTML = `<strong>Not quite.</strong> Try again — here's a hint: ${q.expl.split('.')[0]}.`;
+  }
+
+  updateScore();
+  checkAllDone();
+}
+
+function updateScore() {
+  const total = QUESTIONS.length;
+  let correct = 0, attempted = 0;
+  QUESTIONS.forEach((_, i) => {
+    if (practiceState[i].firstTry !== null) attempted++;
+    if (practiceState[i].firstTry === 'right') correct++;
+  });
+  document.getElementById('scoreDisplay').textContent = `${correct} / ${attempted}`;
+  document.getElementById('progressFill').style.width = (attempted / total * 100) + '%';
+}
+
+function checkAllDone() {
+  const allAnswered = QUESTIONS.every((_, i) => practiceState[i].answered);
+  if (allAnswered) {
+    const firstTryCorrect = QUESTIONS.filter((_, i) => practiceState[i].firstTry === 'right').length;
+    document.getElementById('practiceDone').style.display = 'block';
+    document.getElementById('finalScoreText').textContent = `You got ${firstTryCorrect} out of ${QUESTIONS.length} correct on your first try.`;
+  }
+}
+
+function resetPractice() {
+  QUESTIONS.forEach((_, i) => practiceState[i] = { answered: false, firstTry: null });
+  document.getElementById('practiceDone').style.display = 'none';
+  renderPractice();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+renderPractice();
+</script>
+
+</body>
+</html>
